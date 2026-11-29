@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Landed Cost + TTD-SC — Importação Santa Catarina</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        emerald: {
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Fontes Google Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        /* Estilização para Impressão / PDF */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background-color: #ffffff !important; color: #000000 !important; font-size: 11pt; }
+            .card-print { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
+            header { background-color: #0f172a !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .bg-emerald-gradient { background: #059669 !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .bg-amber-50 { background-color: #fffbeb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @page { margin: 1.2cm; size: A4 portrait; }
+        }
+        
+        /* Oculta marca d'água de impressão em tela normal */
+        .print-only { display: none; }
+
+        /* Transições suaves */
+        .transition-all-200 { transition: all 0.2s ease-in-out; }
+    </style>
+</head>
+<body class="h-full text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- CABEÇALHO EXECUTIVO CORPORATIVO -->
+    <header class="bg-navy-900 text-white border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                            <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            Simulador Landed Cost + TTD-SC
+                        </h1>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Portfólio Comex & Tech • Joshua Vieira
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        Cálculo executivo da cascata tributária de importação e alívio imediato de caixa no ICMS (TTD 409 Santa Catarina).
+                    </p>
+                </div>
+                <!-- Barra de Ações Rápidas no Cabeçalho -->
+                <div class="flex items-center gap-2 no-print flex-wrap">
+                    <button onclick="copiarResumoExecutivo()" title="Copiar resumo textual para e-mail/WhatsApp" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-all-200">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        Copiar Resumo
+                    </button>
+                    <button onclick="imprimirRelatorio()" title="Gerar visualização de impressão executiva ou PDF" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transition-all-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        PDF / Imprimir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL DA APLICAÇÃO -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- CABEÇALHO EXCLUSIVO PARA IMPRESSÃO -->
+        <div class="print-only mb-6 border-b pb-4 border-slate-300">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Relatório Executivo de Landed Cost & TTD 409 (SC)</h1>
+                    <p class="text-sm text-slate-600">Simulador de Viabilidade Tributária de Importação — Santa Catarina</p>
+                </div>
+                <div class="text-right text-xs text-slate-500">
+                    <p>Joshua Vieira • Comex & Tech</p>
+                    <p id="print-data-emissao"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA DE SELEÇÃO DE CENÁRIOS RÁPIDOS -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        Cenários Pré-configurados:
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2" id="scenarios-container">
+                    <!-- Botões de cenários dinâmicos via JS -->
+                </div>
+                <div>
+                    <button onclick="abrirModalNovoCenario()" class="w-full lg:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg transition-all-200 shadow-sm">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        + Novo Item / Cenário
+                    </button>
+                </div>
+            </div>
+            <!-- Alternadores específicos da Soja quando o cenário ativo é de soja -->
+            <div id="soya-toggles" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 bg-amber-50/50 p-2.5 rounded-lg border-amber-200">
+                <span class="text-xs font-semibold text-amber-900 flex items-center gap-1">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                    Variações Rápidas do Cenário Soja NCM 1201.90.00:
+                </span>
+                <button onclick="aplicarVariacaoSoja('mercosul')" class="text-xs px-2.5 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium">
+                    🇦🇷 Mercosul / Paraguai (II 0% + Rodoviário sem AFRMM)
+                </button>
+                <button onclick="aplicarVariacaoSoja('extrabloco')" class="text-xs px-2.5 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium">
+                    🌐 Extrabloco (EUA/China) (II 8% + Marítimo AFRMM 8%)
+                </button>
+            </div>
+        </section>
+
+        <!-- PAINEL DE NOTA TÉCNICA E IMPOSTOS VIGENTES DO CENÁRIO ATIVO -->
+        <section class="bg-amber-50 rounded-xl border border-amber-200/80 p-4 sm:p-5 text-slate-800 shadow-sm card-print">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-amber-200">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-amber-500/10 rounded-lg text-amber-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-base font-bold text-amber-950" id="tech-title">Nota Técnica & Impostos Vigentes do Item</h2>
+                            <span id="badge-edited" class="hidden text-[10px] uppercase tracking-wider font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
+                                Editado pelo Usuário
+                            </span>
+                        </div>
+                        <p class="text-xs text-amber-800" id="tech-legal-basis">Base Legal: TEC / SEF-SC Anexo 2 Art. 10</p>
+                    </div>
+                </div>
+                <div class="no-print">
+                    <button onclick="alternarEdicaoNotaTecnica()" id="btn-toggle-edit-tech" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-lg transition-all-200">
+                        <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        Editar Nota Técnica & Impostos Vigentes
+                    </button>
+                </div>
+            </div>
+
+            <!-- VISUALIZAÇÃO DOS BADGES DE IMPOSTOS VIGENTES DO ITEM -->
+            <div class="my-3 flex flex-wrap gap-2 text-xs" id="tech-tax-badges">
+                <!-- Badges gerados via JS -->
+            </div>
+
+            <!-- CORPO DO TEXTO DA NOTA TÉCNICA -->
+            <div id="tech-note-view" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1 mt-2">
+                <!-- Texto da nota técnica inserido via JS -->
+            </div>
+
+            <!-- FORMULÁRIO DE EDIÇÃO DA NOTA TÉCNICA E ALÍQUOTAS (EXPANSÍVEL INLINE) -->
+            <div id="tech-note-editor" class="hidden mt-4 pt-4 border-t border-amber-300 space-y-4 no-print bg-amber-100/40 p-4 rounded-xl">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    Painel de Edição de Impostos Vigentes & Parecer do Item
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Cenário / Item</label>
+                        <input type="text" id="edit-scenario-name" class="w-full text-xs p-2 rounded-md border-slate-300 border focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Código NCM</label>
+                        <input type="text" id="edit-scenario-ncm" class="w-full text-xs p-2 rounded-md border-slate-300 border focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Base Legal / Vigência</label>
+                        <input type="text" id="edit-scenario-legal" class="w-full text-xs p-2 rounded-md border-slate-300 border focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- ALÍQUOTAS DO ITEM -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-9 gap-2 bg-white p-3 rounded-lg border border-amber-200">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600">II (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-ii" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600">IPI (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-ipi" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600">PIS (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-pis" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600">COFINS (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-cofins" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600">AFRMM (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-afrmm" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600">ICMS SC (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-icms" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-amber-800">TTD F.1 (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-ttd1" class="w-full text-xs p-1.5 border border-amber-300 bg-amber-50 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-amber-800">TTD F.2 (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-ttd2" class="w-full text-xs p-1.5 border border-amber-300 bg-amber-50 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-amber-800">Fundos SC (%)</label>
+                        <input type="number" step="0.01" id="edit-tax-fundos" class="w-full text-xs p-1.5 border border-amber-300 bg-amber-50 rounded focus:ring-1 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Parecer Técnico Completo / Observações Fiscais</label>
+                    <textarea id="edit-scenario-note" rows="3" class="w-full text-xs p-2.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="Insira dados de compliance, anuências de órgãos (MAPA, ANATEL, INMETRO), licenças prévias e regras operacionais..."></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                    <button onclick="restaurarCenarioPadrao()" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-lg transition-all-200">
+                        Restaurar Padrão Original
+                    </button>
+                    <button onclick="salvarEdicaoNotaTecnica()" class="px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow transition-all-200 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Aplicar e Salvar no Cenário
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO PRINCIPAL DE FORMULÁRIO DE DADOS DA OPERAÇÃO -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- PAINEL DE IDENTIFICAÇÃO DA NEGOCIAÇÃO -->
+            <section class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4 card-print">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <div class="p-2 bg-navy-900 text-white rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">1. Identificação da Negociação</h2>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente / Importador SC</label>
+                        <input type="text" id="input-cliente" value="Trading & Importadora Catarinense S.A." class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-navy-900 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ref. / Pedido (PO)</label>
+                            <input type="text" id="input-po" value="PO-2026-889" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-navy-900 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Código NCM</label>
+                            <input type="text" id="input-ncm" value="8708.99.90" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-navy-900 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição do Produto / Mercadoria</label>
+                        <input type="text" id="input-produto" value="Componentes e Autopeças Industriais" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-navy-900 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Origem / Fornecedor</label>
+                            <input type="text" id="input-origem" value="Xangai, China" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-navy-900 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Porto / Recinto SC</label>
+                            <select id="input-porto" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-navy-900 focus:outline-none">
+                                <option value="Itajaí">Porto de Itajaí</option>
+                                <option value="Navegantes (Portonave)">Portonave (Navegantes)</option>
+                                <option value="Itapoá">Porto de Itapoá</option>
+                                <option value="São Francisco do Sul">São Francisco do Sul (Granel)</option>
+                                <option value="Imbituba">Porto de Imbituba</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Observações Comerciais</label>
+                        <textarea id="input-obs" rows="2" class="w-full text-xs p-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-navy-900 focus:outline-none" placeholder="Condições de pagamento, transit time, especificações adicionais..."></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAINEL DE PARÂMETROS FINANCEIROS E ALÍQUOTAS -->
+            <section class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4 card-print">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <div class="p-2 bg-emerald-700 text-white rounded-lg">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">2. Parâmetros da Operação & Alíquotas</h2>
+                    </div>
+                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                        Cálculo Automático
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Taxa Dólar (PTAX R$)</label>
+                        <input type="number" step="0.0001" id="param-ptax" value="5.6500" oninput="calcularLandedCost()" class="w-full text-xs font-bold p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Valor FOB (USD)</label>
+                        <input type="number" step="0.01" id="param-fob" value="45000" oninput="calcularLandedCost()" class="w-full text-xs font-bold p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Frete Int. (USD)</label>
+                        <input type="number" step="0.01" id="param-frete" value="3200" oninput="calcularLandedCost()" class="w-full text-xs font-bold p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Seguro Int. (USD)</label>
+                        <input type="number" step="0.01" id="param-seguro" value="250" oninput="calcularLandedCost()" class="w-full text-xs font-bold p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Modal Transp.</label>
+                        <select id="param-modal" onchange="calcularLandedCost()" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="maritimo">Marítimo (com AFRMM)</option>
+                            <option value="aereo">Aéreo (sem AFRMM)</option>
+                            <option value="rodoviario">Rodoviário (sem AFRMM)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Quantidade & Unid.</label>
+                        <div class="flex gap-1">
+                            <input type="number" step="0.01" id="param-qtd" value="500" oninput="calcularLandedCost()" class="w-1/2 text-xs font-bold p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <select id="param-unidade" onchange="calcularLandedCost()" class="w-1/2 text-xs p-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                <option value="un">un</option>
+                                <option value="kg">kg</option>
+                                <option value="ton">ton (MT)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DESPESAS FIXAS LOCALMENTE E SELETOR TTD -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Taxa Siscomex (R$)</label>
+                        <input type="number" step="0.01" id="param-siscomex" value="215.00" oninput="calcularLandedCost()" class="w-full text-xs p-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Despesas Locais (R$)</label>
+                        <input type="number" step="0.01" id="param-despesas" value="3500.00" oninput="calcularLandedCost()" class="w-full text-xs p-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Fase TTD 409 SC</label>
+                        <select id="param-fase-ttd" onchange="calcularLandedCost()" class="w-full text-xs font-bold p-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            <option value="fase1">Fase Inicial (Antecipação 2,6%)</option>
+                            <option value="fase2">Fase Consolidada (Antecipação 1,0%)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- DASHBOARD EXECUTIVO: KPIS DE IMPACTO DE CAIXA E LANDED COST -->
+        <section class="space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 no-print">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 012 2h2a2 2 0 012-2z"></path></svg>
+                Resultados Executivos & Alívio Tributário
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Card 1: Landed Cost Padrão -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm card-print">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Landed Cost Padrão (Sem TTD)</p>
+                    <h3 class="text-xl font-extrabold text-slate-900 mt-1" id="kpi-landed-padrao">R$ 0,00</h3>
+                    <div class="mt-2 text-[11px] text-slate-500 flex justify-between border-t border-slate-100 pt-1.5">
+                        <span>ICMS Padrão SC:</span>
+                        <span class="font-bold text-slate-700" id="kpi-icms-padrao">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Landed Cost TTD 409 -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm card-print">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Landed Cost Com TTD 409 (SC)</p>
+                    <h3 class="text-xl font-extrabold text-navy-900 mt-1" id="kpi-landed-ttd">R$ 0,00</h3>
+                    <div class="mt-2 text-[11px] text-slate-500 flex justify-between border-t border-slate-100 pt-1.5">
+                        <span>Desembolso ICMS Desembaraço:</span>
+                        <span class="font-bold text-navy-900" id="kpi-icms-ttd">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: DESTAQUE KPI VERDE - ALÍVIO IMEDIATO DE CAIXA -->
+                <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-xl p-4 text-white shadow-md border border-emerald-500 card-print">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Alívio Imediato no Desembaraço</p>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-white/20 text-white">ICMS SC</span>
+                    </div>
+                    <h3 class="text-2xl font-black mt-1" id="kpi-alivio-caixa">R$ 0,00</h3>
+                    <div class="mt-2 text-xs flex justify-between items-center border-t border-emerald-500/50 pt-1.5 text-emerald-100">
+                        <span>Economia no Desembaraço:</span>
+                        <span class="font-black text-white text-sm" id="kpi-alivio-perc">0.0%</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Fator de Importação e Custo Unitário -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm card-print">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Fator & Custo Unitário</p>
+                    <div class="flex justify-between items-baseline mt-1">
+                        <span class="text-xs text-slate-500">Fator Landed/FOB:</span>
+                        <span class="text-base font-extrabold text-slate-900" id="kpi-fator">0.00x</span>
+                    </div>
+                    <div class="mt-2 text-xs flex justify-between items-center border-t border-slate-100 pt-1.5 text-slate-600">
+                        <span id="label-custo-unit">Custo Unitário:</span>
+                        <span class="font-extrabold text-emerald-700 text-sm" id="kpi-custo-unit">R$ 0,00</span>
+                    </div>
+                    <!-- Campo adicional especificamente para sacas de 60kg se unidade for tonelada -->
+                    <div id="kpi-saca-box" class="hidden mt-1 text-[11px] flex justify-between text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded">
+                        <span>Equiv. R$/Saca (60kg):</span>
+                        <span id="kpi-saca-valor">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRÁFICOS VISUAIS COMPARATIVOS E COMPOSIÇÃO DE CUSTO -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
+            <!-- Gráfico 1: Comparativo Desembolso ICMS e Total -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    Comparativo de Desembolso: Regime Padrão vs. TTD 409
+                </h3>
+                <div class="space-y-4 pt-2">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-600">ICMS no Desembaraço (Padrão vs. TTD 409)</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-500 mb-0.5">
+                                    <span>Padrão SC (17%)</span>
+                                    <span id="chart-icms-padrao-val">R$ 0,00</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                    <div id="bar-icms-padrao" class="bg-slate-700 h-full transition-all-200" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] text-emerald-700 font-semibold mb-0.5">
+                                    <span>TTD 409 SC (Antecipação + Fundos)</span>
+                                    <span id="chart-icms-ttd-val">R$ 0,00</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                    <div id="bar-icms-ttd" class="bg-emerald-600 h-full transition-all-200" style="width: 20%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100">
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-600">Landed Cost Total no Desembaraço</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-500 mb-0.5">
+                                    <span>Total Padrão</span>
+                                    <span id="chart-total-padrao-val">R$ 0,00</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                    <div id="bar-total-padrao" class="bg-slate-900 h-full transition-all-200" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] text-emerald-800 font-semibold mb-0.5">
+                                    <span>Total com TTD 409</span>
+                                    <span id="chart-total-ttd-val">R$ 0,00</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                    <div id="bar-total-ttd" class="bg-emerald-500 h-full transition-all-200" style="width: 80%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico 2: Barra Proporcional Empilhada da Composição de Custos -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-navy-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path></svg>
+                    Composição Proporcional do Landed Cost (Com TTD)
+                </h3>
+
+                <!-- Barra empilhada -->
+                <div class="pt-3">
+                    <div class="w-full h-6 rounded-lg overflow-hidden flex bg-slate-100 border border-slate-200" id="stacked-cost-bar">
+                        <!-- fatias via js -->
+                    </div>
+                </div>
+
+                <!-- Legenda de Cores -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] pt-2" id="stacked-cost-legend">
+                    <!-- legenda via js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TABELA EXECUTIVA DA CASCATA TRIBUTÁRIA PASSO A PASSO -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4 card-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 4h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    3. Detalhamento da Cascata Tributária & Formação de Custo
+                </h3>
+                <span class="text-xs text-slate-500">Valores convertidos em Reais (R$)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200 font-semibold">
+                            <th class="py-2.5 px-3">Etapa / Tributo</th>
+                            <th class="py-2.5 px-3 text-center">Alíquota / Parâmetro</th>
+                            <th class="py-2.5 px-3 text-right">Regime Padrão SC</th>
+                            <th class="py-2.5 px-3 text-right text-emerald-800 bg-emerald-50/50">Regime TTD 409 SC</th>
+                            <th class="py-2.5 px-3 text-right">Diferença / Alívio</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <tr>
+                            <td class="py-2 px-3 font-medium">Valor FOB</td>
+                            <td class="py-2 px-3 text-center" id="tb-aliquota-fob">USD</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-fob-padrao">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-fob-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">-</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 px-3 font-medium">Frete + Seguro Internacional</td>
+                            <td class="py-2 px-3 text-center" id="tb-aliquota-frete">USD</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-frete-padrao">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-frete-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">-</td>
+                        </tr>
+                        <tr class="bg-slate-50 font-bold text-slate-900">
+                            <td class="py-2.5 px-3">VALOR CIF (Base Impostos Federais)</td>
+                            <td class="py-2.5 px-3 text-center">USD * PTAX</td>
+                            <td class="py-2.5 px-3 text-right font-mono" id="tb-cif-padrao">R$ 0,00</td>
+                            <td class="py-2.5 px-3 text-right font-mono bg-emerald-100/40 text-emerald-950" id="tb-cif-ttd">R$ 0,00</td>
+                            <td class="py-2.5 px-3 text-right text-slate-400">-</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 px-3">Imposto de Importação (II)</td>
+                            <td class="py-2 px-3 text-center" id="tb-aliq-ii">0.00%</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-val-ii">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-val-ii-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">Igual</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 px-3">Imposto sobre Prod. Industrializados (IPI)</td>
+                            <td class="py-2 px-3 text-center" id="tb-aliq-ipi">0.00%</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-val-ipi">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-val-ipi-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">Igual</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 px-3">PIS - Importação</td>
+                            <td class="py-2 px-3 text-center" id="tb-aliq-pis">0.00%</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-val-pis">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-val-pis-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">Igual</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 px-3">COFINS - Importação</td>
+                            <td class="py-2 px-3 text-center" id="tb-aliq-cofins">0.00%</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-val-cofins">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-val-cofins-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">Igual</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 px-3">AFRMM (Marítimo)</td>
+                            <td class="py-2 px-3 text-center" id="tb-aliq-afrmm">0.00% sobre Frete</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-val-afrmm">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-val-afrmm-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">Igual</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 px-3">Despesas Aduaneiras / Siscomex</td>
+                            <td class="py-2 px-3 text-center">Taxas Locais</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-val-despesas">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono bg-emerald-50/20" id="tb-val-despesas-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">Igual</td>
+                        </tr>
+                        <tr class="bg-amber-50/40">
+                            <td class="py-2 px-3 font-semibold text-slate-800">Base de Cálculo ICMS (Gross-up)</td>
+                            <td class="py-2 px-3 text-center text-slate-500">Composição Legal</td>
+                            <td class="py-2 px-3 text-right font-mono" id="tb-base-icms-padrao">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right font-mono text-amber-950 font-bold bg-amber-100/40" id="tb-base-icms-ttd">R$ 0,00</td>
+                            <td class="py-2 px-3 text-right text-slate-400">Base Única</td>
+                        </tr>
+                        <tr class="font-bold bg-slate-50">
+                            <td class="py-2.5 px-3 text-slate-900">ICMS Padrão vs. Desembolso TTD 409 SC</td>
+                            <td class="py-2.5 px-3 text-center" id="tb-aliq-icms-comparada">17% vs TTD</td>
+                            <td class="py-2.5 px-3 text-right font-mono text-red-700" id="tb-icms-desembolso-padrao">R$ 0,00</td>
+                            <td class="py-2.5 px-3 text-right font-mono text-emerald-700 bg-emerald-100/60 font-black" id="tb-icms-desembolso-ttd">R$ 0,00</td>
+                            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700" id="tb-icms-diferenca">R$ 0,00</td>
+                        </tr>
+                        <tr class="bg-slate-900 text-white font-extrabold text-sm">
+                            <td class="py-3 px-3">LANDED COST TOTAL (DESEMBOLSO NO DESEMBARAÇO)</td>
+                            <td class="py-3 px-3 text-center text-slate-300">R$ Total</td>
+                            <td class="py-3 px-3 text-right font-mono text-slate-200" id="tb-total-landed-padrao">R$ 0,00</td>
+                            <td class="py-3 px-3 text-right font-mono text-emerald-400 bg-emerald-950" id="tb-total-landed-ttd">R$ 0,00</td>
+                            <td class="py-3 px-3 text-right font-mono text-emerald-300" id="tb-total-economia-caixa">R$ 0,00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO DE GERENCIAMENTO DE HISTÓRICO DE SIMULAÇÕES E EXPORTAÇÕES -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Histórico de Negociações & Sistema de Exportação
+                    </h3>
+                    <p class="text-xs text-slate-500">Armazenamento local seguro no navegador com auditoria de parâmetros.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="salvarNoHistorico()" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transition-all-200 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        Salvar no Histórico
+                    </button>
+                    <button onclick="exportarCSVAtual()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-all-200 flex items-center gap-1">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Exportar CSV (Excel)
+                    </button>
+                    <button onclick="fazerBackupJSON()" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg transition-all-200">
+                        Backup JSON
+                    </button>
+                    <button onclick="abrirModalImportarJSON()" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg transition-all-200">
+                        Restaurar JSON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Busca e Filtro no Histórico -->
+            <div class="flex items-center gap-2">
+                <input type="text" id="hist-search" oninput="renderizarHistorico()" placeholder="Buscar por cliente, PO, produto ou NCM..." class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            </div>
+
+            <!-- TABELA DO HISTÓRICO -->
+            <div class="overflow-x-auto max-h-64 overflow-y-auto border border-slate-200 rounded-lg">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-100 text-slate-700 sticky top-0 font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-2 px-3">Data/Hora</th>
+                            <th class="py-2 px-3">Cliente / PO</th>
+                            <th class="py-2 px-3">Produto / NCM</th>
+                            <th class="py-2 px-3 text-right">FOB USD</th>
+                            <th class="py-2 px-3 text-right">Landed Cost TTD</th>
+                            <th class="py-2 px-3 text-right text-emerald-700">Alívio ICMS</th>
+                            <th class="py-2 px-3 text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tb-historico-body" class="divide-y divide-slate-100 text-slate-700">
+                        <!-- Itens do histórico inseridos via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- RODAPÉ CORPORATIVO -->
+    <footer class="bg-navy-950 text-slate-400 py-6 border-t border-slate-800 text-xs no-print mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+                <p class="font-semibold text-slate-200">Simulador Executivo Landed Cost + TTD-SC</p>
+                <p class="text-slate-400 mt-0.5">Desenvolvido por Joshua Vieira • Inteligência Fiscais & Comex SC</p>
+            </div>
+            <div class="text-center md:text-right text-slate-400">
+                <p>Alíquotas e Benefícios em conformidade com o Regulamento do ICMS/SC (RICMS-SC Anexo 2).</p>
+                <p class="mt-0.5 text-[11px] text-slate-500">As simulações dependem da manutenção do diferimento e enquadramento da NCM na lista SEF/SC.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAIS CUSTOMIZADOS -->
+
+    <!-- MODAL 1: RELATÓRIO COMPLETO DETALHADO -->
+    <div id="modal-relatorio" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="bg-navy-900 text-white p-4 sm:p-5 flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold">Relatório Detalhado da Negociação</h3>
+                    <p class="text-xs text-slate-300" id="modal-relatorio-sub">Ref: PO-2026-889</p>
+                </div>
+                <button onclick="fecharModalRelatorio()" class="p-1 rounded-lg hover:bg-slate-800 text-slate-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-800" id="modal-relatorio-corpo">
+                <!-- Conteúdo do relatório injetado via JS -->
+            </div>
+            <div class="bg-slate-100 p-4 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="fecharModalRelatorio()" class="px-4 py-2 text-xs font-semibold bg-slate-300 hover:bg-slate-400 text-slate-800 rounded-lg">Fechar</button>
+                <button onclick="imprimirRelatorio()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow">Imprimir Relatório</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CRIAR NOVO CENÁRIO CUSTOMIZADO -->
+    <div id="modal-novo-cenario" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full flex flex-col overflow-hidden border border-slate-200">
+            <div class="bg-navy-900 text-white p-4 flex justify-between items-center">
+                <h3 class="text-base font-bold">Adicionar Novo Cenário / Item Customizado</h3>
+                <button onclick="fecharModalNovoCenario()" class="p-1 text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nome do Cenário / Categoria</label>
+                    <input type="text" id="novo-nome" placeholder="Ex: Maquinário Têxtil ou Alimentos" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-navy-900">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">NCM</label>
+                        <input type="text" id="novo-ncm" placeholder="0000.00.00" class="w-full p-2 border border-slate-300 rounded">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Base Legal / Origem</label>
+                        <input type="text" id="novo-legal" placeholder="Ex: China -> Itajaí" class="w-full p-2 border border-slate-300 rounded">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <div>
+                        <label class="block font-bold text-slate-600">FOB (USD)</label>
+                        <input type="number" id="novo-fob" value="50000" class="w-full p-1.5 border rounded">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600">Frete (USD)</label>
+                        <input type="number" id="novo-frete" value="3000" class="w-full p-1.5 border rounded">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600">Seguro (USD)</label>
+                        <input type="number" id="novo-seguro" value="300" class="w-full p-1.5 border rounded">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <div>
+                        <label class="block font-bold text-slate-600">II (%)</label>
+                        <input type="number" step="0.1" id="novo-ii" value="14.0" class="w-full p-1.5 border rounded">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600">IPI (%)</label>
+                        <input type="number" step="0.1" id="novo-ipi" value="5.0" class="w-full p-1.5 border rounded">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600">ICMS SC (%)</label>
+                        <input type="number" step="0.1" id="novo-icms" value="17.0" class="w-full p-1.5 border rounded">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nota Técnica / Requisitos Fiscais</label>
+                    <textarea id="novo-notatecnica" rows="3" class="w-full p-2 border border-slate-300 rounded" placeholder="Informações técnicas de anuência, licença e vigência..."></textarea>
+                </div>
+            </div>
+            <div class="bg-slate-100 p-4 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="fecharModalNovoCenario()" class="px-4 py-2 text-xs font-semibold bg-slate-300 text-slate-800 rounded-lg">Cancelar</button>
+                <button onclick="salvarNovoCenario()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow">Salvar Cenário</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: IMPORTAR BACKUP JSON -->
+    <div id="modal-importar-json" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-slate-200 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Restaurar Backup JSON</h3>
+            <p class="text-xs text-slate-600">Selecione o arquivo `.json` gerado anteriormente para restaurar seu histórico e cenários customizados.</p>
+            <input type="file" id="input-file-json" accept=".json" class="w-full text-xs p-2 border border-slate-300 rounded-lg">
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="fecharModalImportarJSON()" class="px-3 py-1.5 text-xs font-medium bg-slate-200 text-slate-700 rounded-lg">Cancelar</button>
+                <button onclick="processarImportacaoJSON()" class="px-4 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg shadow">Restaurar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICAÇÃO TOAST VISUAL (SUBSTITUTA DE ALERT/CONFIRM) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 text-xs font-semibold flex items-center gap-3 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span id="toast-message">Mensagem da ação</span>
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT EXECUTIVA COMPLETA -->
+    <script>
+        /**
+         * ESTRUTURA DE DADOS INICIAIS (CENÁRIOS DE FÁBRICA DE 1 CLIQUE)
+         */
+        const CENARIOS_PADRAO = [
+            {
+                id: 'autopecas',
+                name: 'Autopeças / Industrial',
+                ncm: '8708.99.90',
+                route: 'China → Itajaí',
+                legalBasis: 'TEC 2026 — RICMS/SC Anexo 2 Art. 10 (TTD 409)',
+                fob: 45000,
+                freight: 3200,
+                insurance: 250,
+                modal: 'maritimo',
+                qty: 500,
+                unit: 'un',
+                port: 'Itajaí',
+                ii: 16.0,
+                ipi: 8.0,
+                pis: 2.10,
+                cofins: 9.65,
+                afrmm: 8.0,
+                icms: 17.0,
+                ttdFase1: 2.6,
+                ttdFase2: 1.0,
+                fundos: 0.4,
+                techNote: 'Itens de autopeças industriais enquadrados na alíquota padrão TEC de 16% II e 8% IPI. O benefício do TTD 409 em Santa Catarina reduz drasticamente o impacto do ICMS no desembaraço de 17% (gross-up) para 2.6% (fase inicial) ou 1.0% (fase consolidada) + 0.4% de Fundos. Recomendado verificar enquadramento de Ex-Tarifário para redução pontual de II e certificar anuências de conformidade técnica antes do embarque.'
+            },
+            {
+                id: 'eletronicos',
+                name: 'Eletrônicos / Consumo',
+                ncm: '8517.13.00',
+                route: 'China → Navegantes',
+                legalBasis: 'TEC 2026 — Regulamentação ANATEL / SEF-SC',
+                fob: 80000,
+                freight: 3800,
+                insurance: 450,
+                modal: 'maritimo',
+                qty: 400,
+                unit: 'un',
+                port: 'Navegantes (Portonave)',
+                ii: 16.0,
+                ipi: 15.0,
+                pis: 2.10,
+                cofins: 9.65,
+                afrmm: 8.0,
+                icms: 17.0,
+                ttdFase1: 2.6,
+                ttdFase2: 1.0,
+                fundos: 0.4,
+                techNote: 'Equipamentos eletrônicos com IPI elevado (15%). Exigem rigoroso cumprimento de certificação prévia junto à ANATEL. O alívio financeiro proporcionado pelo TTD 409 de Santa Catarina no ato da liberação aduaneira preserva o capital de giro da empresa em mais de 80% do valor referente ao ICMS de importação.'
+            },
+            {
+                id: 'maquinario',
+                name: 'Maquinário (Sem IPI)',
+                ncm: '8429.52.00',
+                route: 'Alemanha → Itapoá',
+                legalBasis: 'Bens de Capital (BK) — Isenção/Zero IPI',
+                fob: 120000,
+                freight: 6500,
+                insurance: 600,
+                modal: 'maritimo',
+                qty: 2,
+                unit: 'un',
+                port: 'Itapoá',
+                ii: 14.0,
+                ipi: 0.0,
+                pis: 2.10,
+                cofins: 9.65,
+                afrmm: 8.0,
+                icms: 17.0,
+                ttdFase1: 2.6,
+                ttdFase2: 1.0,
+                fundos: 0.4,
+                techNote: 'Máquinas industriais e Bens de Capital (BK) com IPI 0%. Possibilidade técnica de pleitear concessão de Ex-Tarifário para redução do II a 0%. Excelente aderência ao TTD 409 de Santa Catarina com benefício diferido na entrada.'
+            },
+            {
+                id: 'soja',
+                name: 'Commodity: Soja em Grão',
+                ncm: '1201.90.00',
+                route: 'Granel → São Francisco do Sul',
+                legalBasis: 'Lei 10.925/04 • Lei 12.839/13 • MAPA/Vigiagro (LPCO)',
+                fob: 250000,
+                freight: 22000,
+                insurance: 1200,
+                modal: 'maritimo',
+                qty: 500,
+                unit: 'ton',
+                port: 'São Francisco do Sul',
+                ii: 8.0,
+                ipi: 0.0,
+                pis: 0.0,
+                cofins: 0.0,
+                afrmm: 8.0,
+                icms: 17.0,
+                ttdFase1: 2.6,
+                ttdFase2: 1.0,
+                fundos: 0.4,
+                techNote: 'Alíquotas de PIS e COFINS-Importação zeradas/suspensas conforme Lei Federal 10.925/2004 e Lei 12.839/2013 para grãos in natura. Exige canal de controle sanitário e anuência prévia MAPA/Vigiagro via módulo LPCO no Portal Único. ALERTA COMPLIANCE: Verificar rigorosamente se o produto está listado nas exceções de diferimento da SEF/SC (Lista Negativa do TTD 409 para produtos agrícolas primários sem processamento local).'
+            }
+        ];
+
+        // Estado Global da Aplicação
+        let cenarios = [];
+        let cenarioAtivoId = 'autopecas';
+        let modoEdicaoNotaTecnica = false;
+        let historicoSimulacoes = [];
+
+        /**
+         * INICIALIZAÇÃO DA APLICAÇÃO AO CARREGAR A PÁGINA
+         */
+        window.onload = function() {
+            carregarCenariosDoStorage();
+            carregarHistoricoDoStorage();
+            renderizarBotoesCenarios();
+            selecionarCenario(cenarioAtivoId, false);
+            renderizarHistorico();
+
+            // Ajustar data de emissão no relatório de impressão
+            const dataHoje = new Date().toLocaleDateString('pt-BR', { dateStyle: 'long' });
+            document.getElementById('print-data-emissao').innerText = 'Emitido em: ' + dataHoje;
+        };
+
+        /**
+         * GERENCIAMENTO DE CENÁRIOS NO LOCALSTORAGE
+         */
+        function carregarCenariosDoStorage() {
+            const salvos = localStorage.getItem('landed_sc_cenarios_v2');
+            if (salvos) {
+                try {
+                    cenarios = JSON.parse(salvos);
+                } catch (e) {
+                    cenarios = JSON.parse(JSON.stringify(CENARIOS_PADRAO));
+                }
+            } else {
+                cenarios = JSON.parse(JSON.stringify(CENARIOS_PADRAO));
+            }
+        }
+
+        function salvarCenariosNoStorage() {
+            localStorage.setItem('landed_sc_cenarios_v2', JSON.stringify(cenarios));
+        }
+
+        function carregarHistoricoDoStorage() {
+            const hist = localStorage.getItem('landed_sc_historico_v2');
+            if (hist) {
+                try {
+                    historicoSimulacoes = JSON.parse(hist);
+                } catch (e) {
+                    historicoSimulacoes = [];
+                }
+            }
+        }
+
+        function salvarHistoricoNoStorage() {
+            localStorage.setItem('landed_sc_historico_v2', JSON.stringify(historicoSimulacoes));
+        }
+
+        /**
+         * RENDERIZAÇÃO DOS BOTÕES DE CENÁRIO NA BARRA SUPERIOR
+         */
+        function renderizarBotoesCenarios() {
+            const container = document.getElementById('scenarios-container');
+            container.innerHTML = '';
+
+            cenarios.forEach(c => {
+                const isSelected = (c.id === cenarioAtivoId);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selecionarCenario(c.id, true);
+
+                let baseClasses = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all-200 border flex items-center gap-1.5 ";
+                if (isSelected) {
+                    baseClasses += "bg-navy-900 text-white border-navy-900 shadow-sm";
+                } else {
+                    baseClasses += "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300";
+                }
+
+                btn.className = baseClasses;
+                
+                let badgeHtml = c.isEdited ? `<span class="w-2 h-2 rounded-full bg-amber-400" title="Possui alterações salvas"></span>` : '';
+                btn.innerHTML = `${badgeHtml} <span>${c.name}</span>`;
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * SELEÇÃO DE UM CENÁRIO E PREENCHIMENTO DOS CAMPOS
+         */
+        function selecionarCenario(id, notificar = true) {
+            cenarioAtivoId = id;
+            const c = cenarios.find(item => item.id === id) || cenarios[0];
+
+            // Exibir ou ocultar os botões de alternância de variação da Soja
+            const soyToggles = document.getElementById('soya-toggles');
+            if (c.id === 'soja' || c.ncm.startsWith('1201')) {
+                soyToggles.classList.remove('hidden');
+            } else {
+                soyToggles.classList.add('hidden');
+            }
+
+            // Preencher Identificação da Negociação
+            document.getElementById('input-ncm').value = c.ncm || '';
+            document.getElementById('input-produto').value = c.name || '';
+            document.getElementById('input-origem').value = c.route || '';
+            if (c.port) document.getElementById('input-porto').value = c.port;
+
+            // Preencher Parâmetros
+            document.getElementById('param-fob').value = c.fob;
+            document.getElementById('param-frete').value = c.freight;
+            document.getElementById('param-seguro').value = c.insurance;
+            document.getElementById('param-modal').value = c.modal;
+            document.getElementById('param-qtd').value = c.qty;
+            document.getElementById('param-unidade').value = c.unit;
+
+            // Renderizar Painel da Nota Técnica
+            renderizarPainelNotaTecnica(c);
+
+            // Se o modo de edição estiver aberto, preencher o formulário
+            if (modoEdicaoNotaTecnica) {
+                preencherFormularioEdicaoNota(c);
+            }
+
+            renderizarBotoesCenarios();
+            calcularLandedCost();
+
+            if (notificar) {
+                mostrarToast(`Cenário "${c.name}" carregado com sucesso.`);
+            }
+        }
+
+        /**
+         * RENDERIZAR PAINEL DE NOTA TÉCNICA E ALÍQUOTAS DO CENÁRIO ATIVO
+         */
+        function renderizarPainelNotaTecnica(c) {
+            document.getElementById('tech-title').innerText = `Nota Técnica: ${c.name} (NCM ${c.ncm})`;
+            document.getElementById('tech-legal-basis').innerText = `Base Legal / Vigência: ${c.legalBasis || 'Conforme TEC e SEF/SC'}`;
+            
+            const badgeEdited = document.getElementById('badge-edited');
+            if (c.isEdited) {
+                badgeEdited.classList.remove('hidden');
+            } else {
+                badgeEdited.classList.add('hidden');
+            }
+
+            // Badges de Impostos Vigentes
+            const badgesBox = document.getElementById('tech-tax-badges');
+            badgesBox.innerHTML = `
+                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold border border-slate-300">II: ${c.ii.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold border border-slate-300">IPI: ${c.ipi.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold border border-slate-300">PIS: ${c.pis.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold border border-slate-300">COFINS: ${c.cofins.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold border border-slate-300">AFRMM: ${c.afrmm.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold border border-slate-300">ICMS SC: ${c.icms.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-extrabold border border-amber-300">TTD F1: ${c.ttdFase1.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-extrabold border border-amber-300">TTD F2: ${c.ttdFase2.toFixed(2)}%</span>
+                <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-extrabold border border-amber-300">Fundos: ${c.fundos.toFixed(2)}%</span>
+            `;
+
+            // Texto da Nota Técnica
+            document.getElementById('tech-note-view').innerText = c.techNote || 'Sem parecer cadastrado para este item.';
+        }
+
+        /**
+         * EDÇÃO INLINE DA NOTA TÉCNICA E IMPOSTOS VIGENTES
+         */
+        function alternarEdicaoNotaTecnica() {
+            modoEdicaoNotaTecnica = !modoEdicaoNotaTecnica;
+            const editorBox = document.getElementById('tech-note-editor');
+            const btn = document.getElementById('btn-toggle-edit-tech');
+
+            if (modoEdicaoNotaTecnica) {
+                editorBox.classList.remove('hidden');
+                btn.innerHTML = `<svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Ocultar Editor`;
+                const c = cenarios.find(item => item.id === cenarioAtivoId);
+                preencherFormularioEdicaoNota(c);
+            } else {
+                editorBox.classList.add('hidden');
+                btn.innerHTML = `<svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg> Editar Nota Técnica & Impostos Vigentes`;
+            }
+        }
+
+        function preencherFormularioEdicaoNota(c) {
+            document.getElementById('edit-scenario-name').value = c.name;
+            document.getElementById('edit-scenario-ncm').value = c.ncm;
+            document.getElementById('edit-scenario-legal').value = c.legalBasis || '';
+            document.getElementById('edit-tax-ii').value = c.ii;
+            document.getElementById('edit-tax-ipi').value = c.ipi;
+            document.getElementById('edit-tax-pis').value = c.pis;
+            document.getElementById('edit-tax-cofins').value = c.cofins;
+            document.getElementById('edit-tax-afrmm').value = c.afrmm;
+            document.getElementById('edit-tax-icms').value = c.icms;
+            document.getElementById('edit-tax-ttd1').value = c.ttdFase1;
+            document.getElementById('edit-tax-ttd2').value = c.ttdFase2;
+            document.getElementById('edit-tax-fundos').value = c.fundos;
+            document.getElementById('edit-scenario-note').value = c.techNote || '';
+        }
+
+        function salvarEdicaoNotaTecnica() {
+            const cIndex = cenarios.findIndex(item => item.id === cenarioAtivoId);
+            if (cIndex === -1) return;
+
+            const c = cenarios[cIndex];
+
+            // Atualizar valores no objeto de cenário
+            c.name = document.getElementById('edit-scenario-name').value.trim() || c.name;
+            c.ncm = document.getElementById('edit-scenario-ncm').value.trim() || c.ncm;
+            c.legalBasis = document.getElementById('edit-scenario-legal').value.trim();
+            c.ii = parseFloat(document.getElementById('edit-tax-ii').value) || 0;
+            c.ipi = parseFloat(document.getElementById('edit-tax-ipi').value) || 0;
+            c.pis = parseFloat(document.getElementById('edit-tax-pis').value) || 0;
+            c.cofins = parseFloat(document.getElementById('edit-tax-cofins').value) || 0;
+            c.afrmm = parseFloat(document.getElementById('edit-tax-afrmm').value) || 0;
+            c.icms = parseFloat(document.getElementById('edit-tax-icms').value) || 0;
+            c.ttdFase1 = parseFloat(document.getElementById('edit-tax-ttd1').value) || 0;
+            c.ttdFase2 = parseFloat(document.getElementById('edit-tax-ttd2').value) || 0;
+            c.fundos = parseFloat(document.getElementById('edit-tax-fundos').value) || 0;
+            c.techNote = document.getElementById('edit-scenario-note').value.trim();
+            c.isEdited = true;
+
+            salvarCenariosNoStorage();
+            renderizarBotoesCenarios();
+            renderizarPainelNotaTecnica(c);
+            
+            // Atualizar também os inputs de identificação
+            document.getElementById('input-ncm').value = c.ncm;
+            document.getElementById('input-produto').value = c.name;
+
+            calcularLandedCost();
+            mostrarToast('Alíquotas e Nota Técnica salvas com sucesso!');
+        }
+
+        function restaurarCenarioPadrao() {
+            const padrao = CENARIOS_PADRAO.find(item => item.id === cenarioAtivoId);
+            const cIndex = cenarios.findIndex(item => item.id === cenarioAtivoId);
+
+            if (padrao && cIndex !== -1) {
+                cenarios[cIndex] = JSON.parse(JSON.stringify(padrao));
+            } else if (cIndex !== -1) {
+                // Caso seja um cenário customizado criado pelo usuário
+                cenarios[cIndex].isEdited = false;
+            }
+
+            salvarCenariosNoStorage();
+            const c = cenarios[cIndex];
+            renderizarBotoesCenarios();
+            renderizarPainelNotaTecnica(c);
+            preencherFormularioEdicaoNota(c);
+            
+            document.getElementById('input-ncm').value = c.ncm;
+            document.getElementById('input-produto').value = c.name;
+
+            calcularLandedCost();
+            mostrarToast('Cenário restaurado para o padrão original de fábrica.');
+        }
+
+        /**
+         * VARIAÇÕES RÁPIDAS ESPECÍFICAS DA SOJA
+         */
+        function aplicarVariacaoSoja(tipo) {
+            const c = cenarios.find(item => item.id === 'soja');
+            if (!c) return;
+
+            if (tipo === 'mercosul') {
+                c.ii = 0.0;
+                c.modal = 'rodoviario';
+                c.afrmm = 0.0;
+                c.freight = 12000;
+                c.legalBasis = 'Acordo de Complementação Econômica ACE-18 (Mercosul) • II 0%';
+                c.techNote = 'Operação de soja via Mercosul (ex: Paraguai/Argentina) por modal rodoviário sem incidência de AFRMM e tarifa de II zerada (ACE-18). PIS/COFINS com alíquota zero nos termos da Lei 10.925/04. Anuência MAPA mantida na fronteira terrestre.';
+            } else if (tipo === 'extrabloco') {
+                c.ii = 8.0;
+                c.modal = 'maritimo';
+                c.afrmm = 8.0;
+                c.freight = 22000;
+                c.legalBasis = 'Importação Extrabloco (Origem EUA/Ásia) • TEC 8%';
+                c.techNote = 'Importação marítima de soja granel proveniente de países fora do Mercosul. Aplicação da Tarifa Externa Comum (TEC) de 8% de II e 8% de AFRMM sobre o frete marítimo internacional.';
+            }
+
+            c.isEdited = true;
+            salvarCenariosNoStorage();
+            selecionarCenario('soja', false);
+            mostrarToast(`Variação da Soja (${tipo.toUpperCase()}) aplicada com sucesso!`);
+        }
+
+        /**
+         * MOTOR DE CÁLCULO PRINCIPAL DO LANDED COST & TTD 409
+         */
+        function calcularLandedCost() {
+            // Obter cenário ativo
+            const c = cenarios.find(item => item.id === cenarioAtivoId) || cenarios[0];
+
+            // Ler inputs da operação
+            const ptax = parseFloat(document.getElementById('param-ptax').value) || 0;
+            const fobUSD = parseFloat(document.getElementById('param-fob').value) || 0;
+            const freteUSD = parseFloat(document.getElementById('param-frete').value) || 0;
+            const seguroUSD = parseFloat(document.getElementById('param-seguro').value) || 0;
+            const modal = document.getElementById('param-modal').value;
+            const qtd = parseFloat(document.getElementById('param-qtd').value) || 1;
+            const unidade = document.getElementById('param-unidade').value;
+            const siscomex = parseFloat(document.getElementById('param-siscomex').value) || 0;
+            const despesasLocais = parseFloat(document.getElementById('param-despesas').value) || 0;
+            const faseTTD = document.getElementById('param-fase-ttd').value;
+
+            // Converter valores para BRL
+            const fobBRL = fobUSD * ptax;
+            const freteBRL = freteUSD * ptax;
+            const seguroBRL = seguroUSD * ptax;
+            const cifUSD = fobUSD + freteUSD + seguroUSD;
+            const cifBRL = cifUSD * ptax;
+
+            // Alíquotas do cenário ativo
+            const aliqII = c.ii / 100;
+            const aliqIPI = c.ipi / 100;
+            const aliqPIS = c.pis / 100;
+            const aliqCOFINS = c.cofins / 100;
+            const aliqAFRMM = (modal === 'maritimo') ? (c.afrmm / 100) : 0;
+            const aliqICMSStandard = c.icms / 100;
+
+            // Determinar Alíquota Efetiva de Antecipação TTD 409
+            const aliqTTDAntecipacao = (faseTTD === 'fase1' ? c.ttdFase1 : c.ttdFase2) / 100;
+            const aliqFundosSC = c.fundos / 100;
+            const aliqEfetivaTTD = aliqTTDAntecipacao + aliqFundosSC;
+
+            // Tributos Federais em R$
+            const valII = cifBRL * aliqII;
+            const valIPI = (cifBRL + valII) * aliqIPI;
+            const valPIS = cifBRL * aliqPIS;
+            const valCOFINS = cifBRL * aliqCOFINS;
+            const valAFRMM = freteBRL * aliqAFRMM;
+            const totalDespesasAduaneiras = siscomex + despesasLocais;
+
+            // Base do ICMS (Gross-up / Por dentro conforme Legislação Brasileira)
+            // Base = (CIF + II + IPI + PIS + COFINS + Siscomex + Despesas) / (1 - Aliquota_ICMS)
+            const somaEntradas = cifBRL + valII + valIPI + valPIS + valCOFINS + totalDespesasAduaneiras;
+            const divisorICMS = (1 - aliqICMSStandard) > 0 ? (1 - aliqICMSStandard) : 0.83;
+            const baseICMS = somaEntradas / divisorICMS;
+
+            // ICMS Padrão (Sem Benefício)
+            const valICMSPadrao = baseICMS * aliqICMSStandard;
+            const landedCostPadrao = cifBRL + valII + valIPI + valPIS + valCOFINS + valAFRMM + totalDespesasAduaneiras + valICMSPadrao;
+
+            // ICMS Com TTD 409 (Antecipação na Importação + Fundos)
+            const valICMSTTD = baseICMS * aliqEfetivaTTD;
+            const landedCostTTD = cifBRL + valII + valIPI + valPIS + valCOFINS + valAFRMM + totalDespesasAduaneiras + valICMSTTD;
+
+            // Alívio Imediato de Caixa no Desembaraço
+            const alivioCaixaR$ = valICMSPadrao - valICMSTTD;
+            const alivioCaixaPerc = valICMSPadrao > 0 ? (alivioCaixaR$ / valICMSPadrao) * 100 : 0;
+
+            // Indicadores Unitários
+            const fatorImportacao = (fobBRL > 0) ? (landedCostTTD / fobBRL) : 0;
+            const custoUnitario = (qtd > 0) ? (landedCostTTD / qtd) : landedCostTTD;
+
+            // Atualização dos KPIS na Interface
+            document.getElementById('kpi-landed-padrao').innerText = formatarMoeda(landedCostPadrao);
+            document.getElementById('kpi-icms-padrao').innerText = formatarMoeda(valICMSPadrao);
+            document.getElementById('kpi-landed-ttd').innerText = formatarMoeda(landedCostTTD);
+            document.getElementById('kpi-icms-ttd').innerText = formatarMoeda(valICMSTTD);
+
+            document.getElementById('kpi-alivio-caixa').innerText = formatarMoeda(alivioCaixaR$);
+            document.getElementById('kpi-alivio-perc').innerText = alivioCaixaPerc.toFixed(1) + '%';
+
+            document.getElementById('kpi-fator').innerText = fatorImportacao.toFixed(2) + 'x';
+            document.getElementById('label-custo-unit').innerText = `Custo Unitário (R$/${unidade}):`;
+            document.getElementById('kpi-custo-unit').innerText = formatarMoeda(custoUnitario);
+
+            // Se for tonelada, calcular equivalente em R$/Saca de 60kg
+            const sacaBox = document.getElementById('kpi-saca-box');
+            if (unidade === 'ton') {
+                sacaBox.classList.remove('hidden');
+                // 1 tonelada = 1000 kg = 16.6666 sacas de 60kg. Custo por saca = Custo por ton * (60 / 1000)
+                const custoSaca = custoUnitario * 0.06;
+                document.getElementById('kpi-saca-valor').innerText = formatarMoeda(custoSaca);
+            } else {
+                sacaBox.classList.add('hidden');
+            }
+
+            // Atualização dos Gráficos Comparativos Visuais
+            const maxValICMS = Math.max(valICMSPadrao, 1);
+            const barICMSPadraoWidth = 100;
+            const barICMSTTDWidth = (valICMSTTD / maxValICMS) * 100;
+            document.getElementById('bar-icms-padrao').style.width = `${barICMSPadraoWidth}%`;
+            document.getElementById('bar-icms-ttd').style.width = `${Math.max(barICMSTTDWidth, 3)}%`;
+            document.getElementById('chart-icms-padrao-val').innerText = formatarMoeda(valICMSPadrao);
+            document.getElementById('chart-icms-ttd-val').innerText = formatarMoeda(valICMSTTD);
+
+            const maxTotal = Math.max(landedCostPadrao, 1);
+            const barTotalPadraoWidth = 100;
+            const barTotalTTDWidth = (landedCostTTD / maxTotal) * 100;
+            document.getElementById('bar-total-padrao').style.width = `${barTotalPadraoWidth}%`;
+            document.getElementById('bar-total-ttd').style.width = `${Math.max(barTotalTTDWidth, 3)}%`;
+            document.getElementById('chart-total-padrao-val').innerText = formatarMoeda(landedCostPadrao);
+            document.getElementById('chart-total-ttd-val').innerText = formatarMoeda(landedCostTTD);
+
+            // Atualização da Barra Empilhada Proporcional de Custos
+            renderizarBarraComposicaoCusto(cifBRL, valII + valIPI + valPIS + valCOFINS, valAFRMM, valICMSTTD, totalDespesasAduaneiras, landedCostTTD);
+
+            // Atualização da Tabela de Cascata Tributária Passo a Passo
+            document.getElementById('tb-aliquota-fob').innerText = `US$ ${fobUSD.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+            document.getElementById('tb-fob-padrao').innerText = formatarMoeda(fobBRL);
+            document.getElementById('tb-fob-ttd').innerText = formatarMoeda(fobBRL);
+
+            document.getElementById('tb-aliquota-frete').innerText = `US$ ${(freteUSD + seguroUSD).toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+            document.getElementById('tb-frete-padrao').innerText = formatarMoeda(freteBRL + seguroBRL);
+            document.getElementById('tb-frete-ttd').innerText = formatarMoeda(freteBRL + seguroBRL);
+
+            document.getElementById('tb-cif-padrao').innerText = formatarMoeda(cifBRL);
+            document.getElementById('tb-cif-ttd').innerText = formatarMoeda(cifBRL);
+
+            document.getElementById('tb-aliq-ii').innerText = c.ii.toFixed(2) + '%';
+            document.getElementById('tb-val-ii').innerText = formatarMoeda(valII);
+            document.getElementById('tb-val-ii-ttd').innerText = formatarMoeda(valII);
+
+            document.getElementById('tb-aliq-ipi').innerText = c.ipi.toFixed(2) + '%';
+            document.getElementById('tb-val-ipi').innerText = formatarMoeda(valIPI);
+            document.getElementById('tb-val-ipi-ttd').innerText = formatarMoeda(valIPI);
+
+            document.getElementById('tb-aliq-pis').innerText = c.pis.toFixed(2) + '%';
+            document.getElementById('tb-val-pis').innerText = formatarMoeda(valPIS);
+            document.getElementById('tb-val-pis-ttd').innerText = formatarMoeda(valPIS);
+
+            document.getElementById('tb-aliq-cofins').innerText = c.cofins.toFixed(2) + '%';
+            document.getElementById('tb-val-cofins').innerText = formatarMoeda(valCOFINS);
+            document.getElementById('tb-val-cofins-ttd').innerText = formatarMoeda(valCOFINS);
+
+            document.getElementById('tb-aliq-afrmm').innerText = (modal === 'maritimo' ? c.afrmm.toFixed(2) + '%' : 'Isento (Sem AFRMM)');
+            document.getElementById('tb-val-afrmm').innerText = formatarMoeda(valAFRMM);
+            document.getElementById('tb-val-afrmm-ttd').innerText = formatarMoeda(valAFRMM);
+
+            document.getElementById('tb-val-despesas').innerText = formatarMoeda(totalDespesasAduaneiras);
+            document.getElementById('tb-val-despesas-ttd').innerText = formatarMoeda(totalDespesasAduaneiras);
+
+            document.getElementById('tb-base-icms-padrao').innerText = formatarMoeda(baseICMS);
+            document.getElementById('tb-base-icms-ttd').innerText = formatarMoeda(baseICMS);
+
+            document.getElementById('tb-aliq-icms-comparada').innerText = `${c.icms.toFixed(1)}% vs ${(aliqEfetivaTTD*100).toFixed(1)}% TTD`;
+            document.getElementById('tb-icms-desembolso-padrao').innerText = formatarMoeda(valICMSPadrao);
+            document.getElementById('tb-icms-desembolso-ttd').innerText = formatarMoeda(valICMSTTD);
+            document.getElementById('tb-icms-diferenca').innerText = '-' + formatarMoeda(alivioCaixaR$);
+
+            document.getElementById('tb-total-landed-padrao').innerText = formatarMoeda(landedCostPadrao);
+            document.getElementById('tb-total-landed-ttd').innerText = formatarMoeda(landedCostTTD);
+            document.getElementById('tb-total-economia-caixa').innerText = '-' + formatarMoeda(alivioCaixaR$);
+
+            // Armazenar últimos resultados globais para relatórios
+            window.ultimoResultado = {
+                c, ptax, fobUSD, freteUSD, seguroUSD, modal, qtd, unidade, siscomex, despesasLocais,
+                fobBRL, cifUSD, cifBRL, valII, valIPI, valPIS, valCOFINS, valAFRMM, baseICMS,
+                valICMSPadrao, valICMSTTD, landedCostPadrao, landedCostTTD, alivioCaixaR$, alivioCaixaPerc,
+                fatorImportacao, custoUnitario
+            };
+        }
+
+        /**
+         * RENDERIZAR BARRA EMPILHADA PROPORCIONAL DE COMPOSIÇÃO DE CUSTO
+         */
+        function renderizarBarraComposicaoCusto(cif, tributosFederais, afrmm, icmsTTD, despesas, total) {
+            if (!total || total <= 0) return;
+
+            const pCif = (cif / total) * 100;
+            const pFed = (tributosFederais / total) * 100;
+            const pAfrmm = (afrmm / total) * 100;
+            const pIcms = (icmsTTD / total) * 100;
+            const pDesp = (despesas / total) * 100;
+
+            const barContainer = document.getElementById('stacked-cost-bar');
+            barContainer.innerHTML = `
+                <div style="width: ${pCif}%" class="bg-navy-900 h-full" title="CIF (Produto + Frete/Seguro): ${pCif.toFixed(1)}%"></div>
+                <div style="width: ${pFed}%" class="bg-sky-600 h-full" title="Tributos Federais: ${pFed.toFixed(1)}%"></div>
+                <div style="width: ${pAfrmm}%" class="bg-indigo-500 h-full" title="AFRMM: ${pAfrmm.toFixed(1)}%"></div>
+                <div style="width: ${pIcms}%" class="bg-emerald-600 h-full" title="Desembolso ICMS TTD 409: ${pIcms.toFixed(1)}%"></div>
+                <div style="width: ${pDesp}%" class="bg-slate-500 h-full" title="Despesas Aduaneiras: ${pDesp.toFixed(1)}%"></div>
+            `;
+
+            const legendContainer = document.getElementById('stacked-cost-legend');
+            legendContainer.innerHTML = `
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-navy-900 inline-block"></span> <span>CIF (${pCif.toFixed(1)}%)</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-600 inline-block"></span> <span>Trib. Federais (${pFed.toFixed(1)}%)</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span> <span>AFRMM (${pAfrmm.toFixed(1)}%)</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> <span>ICMS TTD (${pIcms.toFixed(1)}%)</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-500 inline-block"></span> <span>Despesas (${pDesp.toFixed(1)}%)</span></div>
+            `;
+        }
+
+        /**
+         * GERENCIAMENTO DE HISTÓRICO DE SIMULAÇÕES
+         */
+        function salvarNoHistorico() {
+            if (!window.ultimoResultado) return;
+            const res = window.ultimoResultado;
+
+            const itemHist = {
+                id: 'sim_' + Date.now(),
+                dataHora: new Date().toLocaleString('pt-BR'),
+                cliente: document.getElementById('input-cliente').value.trim() || 'Cliente Não Informado',
+                po: document.getElementById('input-po').value.trim() || 'PO-000',
+                produto: document.getElementById('input-produto').value.trim() || res.c.name,
+                ncm: document.getElementById('input-ncm').value.trim() || res.c.ncm,
+                origem: document.getElementById('input-origem').value.trim() || res.c.route,
+                porto: document.getElementById('input-porto').value,
+                obs: document.getElementById('input-obs').value.trim(),
+                resultado: JSON.parse(JSON.stringify(res))
+            };
+
+            historicoSimulacoes.unshift(itemHist);
+            salvarHistoricoNoStorage();
+            renderizarHistorico();
+            mostrarToast('Simulação registrada com sucesso no histórico!');
+        }
+
+        function renderizarHistorico() {
+            const tbody = document.getElementById('tb-historico-body');
+            const termo = document.getElementById('hist-search').value.toLowerCase().trim();
+            tbody.innerHTML = '';
+
+            const filtrados = historicoSimulacoes.filter(h => {
+                return h.cliente.toLowerCase().includes(termo) ||
+                       h.po.toLowerCase().includes(termo) ||
+                       h.produto.toLowerCase().includes(termo) ||
+                       h.ncm.toLowerCase().includes(termo);
+            });
+
+            if (filtrados.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">Nenhum registro encontrado no histórico.</td></tr>`;
+                return;
+            }
+
+            filtrados.forEach(h => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 border-b border-slate-100";
+                tr.innerHTML = `
+                    <td class="py-2 px-3 text-slate-500 text-[11px]">${h.dataHora}</td>
+                    <td class="py-2 px-3 font-semibold">${escapeHtml(h.cliente)} <br><span class="text-[10px] text-slate-500">Ref: ${escapeHtml(h.po)}</span></td>
+                    <td class="py-2 px-3">${escapeHtml(h.produto)} <br><span class="text-[10px] font-mono text-slate-500">${escapeHtml(h.ncm)}</span></td>
+                    <td class="py-2 px-3 text-right font-mono text-slate-600">US$ ${h.resultado.fobUSD.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td class="py-2 px-3 text-right font-mono font-bold text-navy-900">${formatarMoeda(h.resultado.landedCostTTD)}</td>
+                    <td class="py-2 px-3 text-right font-mono font-bold text-emerald-700">${formatarMoeda(h.resultado.alivioCaixaR$)}</td>
+                    <td class="py-2 px-3 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="carregarSimulacaoHistorico('${h.id}')" title="Carregar no simulador" class="p-1 text-slate-600 hover:text-navy-900 bg-slate-100 hover:bg-slate-200 rounded">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            </button>
+                            <button onclick="abrirModalRelatorioItem('${h.id}')" title="Ver relatório detalhado" class="p-1 text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 rounded">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </button>
+                            <button onclick="excluirItemHistorico('${h.id}')" title="Excluir item" class="p-1 text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 rounded">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function carregarSimulacaoHistorico(id) {
+            const h = historicoSimulacoes.find(item => item.id === id);
+            if (!h) return;
+
+            document.getElementById('input-cliente').value = h.cliente;
+            document.getElementById('input-po').value = h.po;
+            document.getElementById('input-produto').value = h.produto;
+            document.getElementById('input-ncm').value = h.ncm;
+            document.getElementById('input-origem').value = h.origem;
+            if (h.porto) document.getElementById('input-porto').value = h.porto;
+            document.getElementById('input-obs').value = h.obs || '';
+
+            const res = h.resultado;
+            document.getElementById('param-ptax').value = res.ptax;
+            document.getElementById('param-fob').value = res.fobUSD;
+            document.getElementById('param-frete').value = res.freteUSD;
+            document.getElementById('param-seguro').value = res.seguroUSD;
+            document.getElementById('param-modal').value = res.modal;
+            document.getElementById('param-qtd').value = res.qtd;
+            document.getElementById('param-unidade').value = res.unidade;
+            document.getElementById('param-siscomex').value = res.siscomex;
+            document.getElementById('param-despesas').value = res.despesasLocais;
+
+            calcularLandedCost();
+            mostrarToast(`Simulação "${h.po}" restaurada no painel principal.`);
+        }
+
+        function excluirItemHistorico(id) {
+            historicoSimulacoes = historicoSimulacoes.filter(item => item.id !== id);
+            salvarHistoricoNoStorage();
+            renderizarHistorico();
+            mostrarToast('Item removido do histórico.');
+        }
+
+        /**
+         * GERAÇÃO E VISUALIZAÇÃO DE RELATÓRIO CUSTOMIZADO EM MODAL
+         */
+        function abrirModalRelatorioItem(id) {
+            const h = historicoSimulacoes.find(item => item.id === id);
+            if (!h) return;
+            
+            const r = h.resultado;
+            document.getElementById('modal-relatorio-sub').innerText = `Ref: ${h.po} • ${h.cliente}`;
+
+            const corpo = document.getElementById('modal-relatorio-corpo');
+            corpo.innerHTML = `
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <div>
+                        <p class="font-bold text-slate-700">Cliente:</p> <p>${escapeHtml(h.cliente)}</p>
+                        <p class="font-bold text-slate-700 mt-1">Produto / NCM:</p> <p>${escapeHtml(h.produto)} (${escapeHtml(h.ncm)})</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-700">Rota / Porto:</p> <p>${escapeHtml(h.origem)} → ${escapeHtml(h.porto)}</p>
+                        <p class="font-bold text-slate-700 mt-1">Data da Simulação:</p> <p>${h.dataHora}</p>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-amber-950">
+                    <p class="font-bold uppercase tracking-wider text-[11px] mb-1">Nota Técnica & Alíquotas Vigentes:</p>
+                    <p class="text-xs leading-relaxed">${escapeHtml(r.c.techNote || 'Sem parecer registrado.')}</p>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <tr class="bg-slate-100 font-bold border-b"><td class="p-2">Indicador</td><td class="p-2 text-right">Regime Padrão SC</td><td class="p-2 text-right text-emerald-800">Regime TTD 409 SC</td></tr>
+                        <tr><td class="p-2">FOB USD</td><td class="p-2 text-right">US$ ${r.fobUSD.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td><td class="p-2 text-right">US$ ${r.fobUSD.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td></tr>
+                        <tr><td class="p-2">VALOR CIF (R$)</td><td class="p-2 text-right">${formatarMoeda(r.cifBRL)}</td><td class="p-2 text-right font-bold">${formatarMoeda(r.cifBRL)}</td></tr>
+                        <tr><td class="p-2">Desembolso ICMS</td><td class="p-2 text-right text-red-700">${formatarMoeda(r.valICMSPadrao)}</td><td class="p-2 text-right font-bold text-emerald-700">${formatarMoeda(r.valICMSTTD)}</td></tr>
+                        <tr class="bg-slate-900 text-white font-bold"><td class="p-2">Landed Cost Total</td><td class="p-2 text-right">${formatarMoeda(r.landedCostPadrao)}</td><td class="p-2 text-right text-emerald-400">${formatarMoeda(r.landedCostTTD)}</td></tr>
+                    </table>
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg text-emerald-900 flex justify-between items-center">
+                    <span class="font-bold">Alívio Imediato de Caixa no Desembaraço:</span>
+                    <span class="text-lg font-black">${formatarMoeda(r.alivioCaixaR$)} (${r.alivioCaixaPerc.toFixed(1)}%)</span>
+                </div>
+            `;
+
+            document.getElementById('modal-relatorio').classList.remove('hidden');
+        }
+
+        function fecharModalRelatorio() {
+            document.getElementById('modal-relatorio').classList.add('hidden');
+        }
+
+        /**
+         * CRIAR NOVO CENÁRIO CUSTOMIZADO
+         */
+        function abrirModalNovoCenario() {
+            document.getElementById('modal-novo-cenario').classList.remove('hidden');
+        }
+
+        function fecharModalNovoCenario() {
+            document.getElementById('modal-novo-cenario').classList.add('hidden');
+        }
+
+        function salvarNovoCenario() {
+            const nome = document.getElementById('novo-nome').value.trim();
+            if (!nome) {
+                mostrarToast('Por favor, informe um nome para o cenário.');
+                return;
+            }
+
+            const novoObj = {
+                id: 'custom_' + Date.now(),
+                name: nome,
+                ncm: document.getElementById('novo-ncm').value.trim() || '0000.00.00',
+                route: document.getElementById('novo-legal').value.trim() || 'Importação SC',
+                legalBasis: 'Cenário Customizado pelo Usuário',
+                fob: parseFloat(document.getElementById('novo-fob').value) || 10000,
+                freight: parseFloat(document.getElementById('novo-frete').value) || 1000,
+                insurance: parseFloat(document.getElementById('novo-seguro').value) || 100,
+                modal: 'maritimo',
+                qty: 100,
+                unit: 'un',
+                port: 'Itajaí',
+                ii: parseFloat(document.getElementById('novo-ii').value) || 14,
+                ipi: parseFloat(document.getElementById('novo-ipi').value) || 0,
+                pis: 2.10,
+                cofins: 9.65,
+                afrmm: 8.0,
+                icms: parseFloat(document.getElementById('novo-icms').value) || 17,
+                ttdFase1: 2.6,
+                ttdFase2: 1.0,
+                fundos: 0.4,
+                techNote: document.getElementById('novo-notatecnica').value.trim() || 'Sem observações cadastradas.',
+                isEdited: true
+            };
+
+            cenarios.push(novoObj);
+            salvarCenariosNoStorage();
+            fecharModalNovoCenario();
+            selecionarCenario(novoObj.id, true);
+        }
+
+        /**
+         * EXPORTAÇÃO CSV PARA EXCEL COM UTF-8 BOM
+         */
+        function exportarCSVAtual() {
+            if (!window.ultimoResultado) return;
+            const r = window.ultimoResultado;
+            const cliente = document.getElementById('input-cliente').value;
+            const po = document.getElementById('input-po').value;
+
+            let csvContent = "\uFEFF"; // UTF-8 BOM para garantir acentuação no Excel
+            csvContent += "Campo;Valor\n";
+            csvContent += `Cliente;${escaparCSV(cliente)}\n`;
+            csvContent += `PO/Ref;${escaparCSV(po)}\n`;
+            csvContent += `Produto;${escaparCSV(r.c.name)}\n`;
+            csvContent += `NCM;${escaparCSV(r.c.ncm)}\n`;
+            csvContent += `FOB USD;${r.fobUSD}\n`;
+            csvContent += `Frete USD;${r.freteUSD}\n`;
+            csvContent += `Seguro USD;${r.seguroUSD}\n`;
+            csvContent += `PTAX R$;${r.ptax}\n`;
+            csvContent += `CIF BRL;${r.cifBRL.toFixed(2)}\n`;
+            csvContent += `II R$;${r.valII.toFixed(2)}\n`;
+            csvContent += `IPI R$;${r.valIPI.toFixed(2)}\n`;
+            csvContent += `PIS R$;${r.valPIS.toFixed(2)}\n`;
+            csvContent += `COFINS R$;${r.valCOFINS.toFixed(2)}\n`;
+            csvContent += `AFRMM R$;${r.valAFRMM.toFixed(2)}\n`;
+            csvContent += `Base ICMS R$;${r.baseICMS.toFixed(2)}\n`;
+            csvContent += `ICMS Padrão SC R$;${r.valICMSPadrao.toFixed(2)}\n`;
+            csvContent += `Desembolso ICMS TTD 409 R$;${r.valICMSTTD.toFixed(2)}\n`;
+            csvContent += `Landed Cost Padrão R$;${r.landedCostPadrao.toFixed(2)}\n`;
+            csvContent += `Landed Cost TTD 409 R$;${r.landedCostTTD.toFixed(2)}\n`;
+            csvContent += `Alívio Imediato de Caixa R$;${r.alivioCaixaR$.toFixed(2)}\n`;
+            csvContent += `Nota Técnica;${escaparCSV(r.c.techNote)}\n`;
+
+            fazerDownloadArquivo(csvContent, `Landed_Cost_TTD_SC_${po}.csv`, 'text/csv;charset=utf-8;');
+            mostrarToast('Relatório CSV para Excel baixado com sucesso!');
+        }
+
+        function escaparCSV(str) {
+            if (!str) return '""';
+            return '"' + str.toString().replace(/"/g, '""') + '"';
+        }
+
+        /**
+         * COPIAR RESUMO EXECUTIVO TEXTUAL PARA CLIPBOARD
+         */
+        function copiarResumoExecutivo() {
+            if (!window.ultimoResultado) return;
+            const r = window.ultimoResultado;
+            const cliente = document.getElementById('input-cliente').value;
+            const po = document.getElementById('input-po').value;
+
+            const resumo = `
+=== RESUMO EXECUTIVO COMEX SC — LANDED COST & TTD 409 ===
+Cliente: ${cliente} | Ref: ${po}
+Produto: ${r.c.name} (NCM ${r.c.ncm})
+Porto / Origem: ${r.c.route}
+
+PARÂMETROS FINANCEIROS:
+- Valor FOB: US$ ${r.fobUSD.toLocaleString('pt-BR')} (PTAX R$ ${r.ptax.toFixed(4)})
+- CIF BRL: ${formatarMoeda(r.cifBRL)}
+
+CASCATA DE CUSTO & BENEFÍCIO SC:
+- Landed Cost Padrão (Sem TTD): ${formatarMoeda(r.landedCostPadrao)}
+- Landed Cost Com TTD 409 (SC): ${formatarMoeda(r.landedCostTTD)}
+- ALÍVIO IMEDIATO DE CAIXA NO DESEMBARAÇO: ${formatarMoeda(r.alivioCaixaR$)} (${r.alivioCaixaPerc.toFixed(1)}% de economia no ICMS da liberação)
+- Fator Landed/FOB: ${r.fatorImportacao.toFixed(2)}x
+- Custo Unitário (${r.unidade}): ${formatarMoeda(r.custoUnitario)}
+
+PARECER TÉCNICO:
+${r.c.techNote}
+=========================================================
+            `.trim();
+
+            const inputTemp = document.createElement('textarea');
+            inputTemp.value = resumo;
+            document.body.appendChild(inputTemp);
+            inputTemp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inputTemp);
+
+            mostrarToast('Resumo executivo copiado para a área de transferência!');
+        }
+
+        /**
+         * IMPRESSÃO / GERAR PDF DA PÁGINA
+         */
+        function imprimirRelatorio() {
+            window.print();
+        }
+
+        /**
+         * BACKUP E RESTAURAÇÃO DE JSON
+         */
+        function fazerBackupJSON() {
+            const dadosBackup = {
+                cenariosCustomizados: cenarios,
+                historico: historicoSimulacoes,
+                dataBackup: new Date().toISOString()
+            };
+
+            const jsonStr = JSON.stringify(dadosBackup, null, 2);
+            fazerDownloadArquivo(jsonStr, `Backup_Simulador_TTD_SC_${Date.now()}.json`, 'application/json');
+            mostrarToast('Backup JSON completo salvo!');
+        }
+
+        function abrirModalImportarJSON() {
+            document.getElementById('modal-importar-json').classList.remove('hidden');
+        }
+
+        function fecharModalImportarJSON() {
+            document.getElementById('modal-importar-json').classList.add('hidden');
+        }
+
+        function processarImportacaoJSON() {
+            const fileInput = document.getElementById('input-file-json');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                mostrarToast('Por favor, selecione um arquivo .json para importar.');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.cenariosCustomizados) {
+                        cenarios = parsed.cenariosCustomizados;
+                        salvarCenariosNoStorage();
+                    }
+                    if (parsed.historico) {
+                        historicoSimulacoes = parsed.historico;
+                        salvarHistoricoNoStorage();
+                    }
+                    fecharModalImportarJSON();
+                    renderizarBotoesCenarios();
+                    selecionarCenario(cenarioAtivoId, false);
+                    renderizarHistorico();
+                    mostrarToast('Dados restaurados com sucesso a partir do arquivo JSON!');
+                } catch (err) {
+                    mostrarToast('Erro ao processar o arquivo JSON. Formato inválido.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * FUNÇÕES DE UTILIDADE E FORMATADORES
+         */
+        function formatarMoeda(val) {
+            return (val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function fazerDownloadArquivo(conteudo, nomeArquivo, tipoMime) {
+            const blob = new Blob([conteudo], { type: tipoMime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nomeArquivo;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function mostrarToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
